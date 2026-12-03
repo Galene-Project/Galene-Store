@@ -49,9 +49,11 @@ export default function SettingsPage() {
   const [salvandoLoja, setSalvandoLoja] = useState(false);
   const [erroLoja, setErroLoja] = useState("");
   const [sucessoLoja, setSucessoLoja] = useState(false);
+  const [erroCarga, setErroCarga] = useState(false);
 
   useEffect(() => {
-    supabase.from("store_settings").select("*").limit(1).single().then(({ data }) => {
+    supabase.from("store_settings").select("*").limit(1).single().then(({ data, error }) => {
+      if (error) setErroCarga(true);
       if (data) {
         setLojaId(data.id);
         setLoja({
@@ -96,9 +98,9 @@ export default function SettingsPage() {
 
   return (
     <div style={{ maxWidth:860, margin:"0 auto" }}>
-      <Section title="Dados da Loja" icon="" status="ok">
+      <Section title="Dados da Loja" icon="" status={erroCarga ? "error" : "ok"}>
         {!loja ? (
-          <div style={{ fontSize: 12, color: "var(--text-4)" }}>Carregando...</div>
+          <div style={{ fontSize: 12, color: erroCarga ? "var(--negative)" : "var(--text-4)" }}>{erroCarga ? "Não foi possível carregar os dados da loja. Recarregue a página para tentar de novo." : "Carregando..."}</div>
         ) : (
           <>
             <div className="admin-chart-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom: 16 }}>

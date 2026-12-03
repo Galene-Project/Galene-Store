@@ -18,7 +18,7 @@ export default function GaleneStore() {
   const [currentView, setCurrentView] = useState("loja");
   const [drawer, setDrawer] = useState(false);
   const [toast, setToast] = useState(null);
-  const { produtos, loading, minOrder, redes } = useCatalogo();
+  const { produtos, loading, erro, minOrder, redes, refetch } = useCatalogo();
   const totPcs = cart.reduce((s, i) => s + i.sel.reduce((a, x) => a + x.qtd, 0), 0);
   const prods = filtrarPorCategoria(produtos, cat);
 
@@ -158,6 +158,12 @@ export default function GaleneStore() {
             {loading ? (
               <div style={{ padding: "60px 0", textAlign: "center", fontFamily: "'Lato',sans-serif", fontSize: 12, color: T.ink4 }}>
                 Carregando catálogo...
+              </div>
+            ) : erro ? (
+              <div role="alert" style={{ padding: "48px 16px", textAlign: "center", fontFamily: "'Lato',sans-serif", color: T.ink2 }}>
+                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, color: T.ink, marginBottom: 8 }}>Catálogo indisponível no momento</div>
+                <div style={{ fontSize: 14, marginBottom: 20 }}>Não conseguimos carregar as peças. Tente de novo em alguns minutos.</div>
+                <button onClick={refetch} style={{ background: T.goldDk, color: "white", border: "none", borderRadius: 10, padding: "12px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Tentar de novo</button>
               </div>
             ) : cat === "destaques" ? (
               <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr 1fr" : "repeat(auto-fill, minmax(260px, 1fr))", gap: mob ? 16 : 24 }}>

@@ -11,11 +11,13 @@ import { mapaDeCores } from "../lib/cores";
 export function useCatalogo({ enabled = true } = {}) {
   const [produtos, setProdutos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState(false);
   const [minOrder, setMinOrder] = useState(6);
   const [redes, setRedes] = useState({ whatsapp: null, instagram: null, facebook: null });
 
   const refetch = useCallback(async () => {
     if (!enabled) return;
+    setErro(false);
     const [produtosRes, statusRes, { data: settingsRow }] = await Promise.all([
       fetchAll((a, b) => supabase
         .from("products")
@@ -35,10 +37,10 @@ export function useCatalogo({ enabled = true } = {}) {
         .range(a, b)),
       supabase.from("store_settings").select("min_order, whatsapp, instagram, facebook").limit(1).single(),
     ]);
-    if (produtosRes.error) { console.error("Erro ao buscar produtos:", produtosRes.error); setLoading(false); return; }
+    if (produtosRes.error) { console.error("Erro ao buscar produtos:", produtosRes.error); setErro(true); setLoading(false); return; }
     // Sem status, toda variante cairia em "ok" (parece disponível) — melhor
     // não mostrar a vitrine do que mostrar estoque falso.
-    if (statusRes.error) { console.error("Erro ao buscar status de estoque:", statusRes.error); setLoading(false); return; }
+    if (statusRes.error) { console.error("Erro ao buscar status de estoque:", statusRes.error); setErro(true); setLoading(false); return; }
 
     if (settingsRow?.min_order) setMinOrder(settingsRow.min_order);
     if (settingsRow) setRedes({ whatsapp: settingsRow.whatsapp, instagram: settingsRow.instagram, facebook: settingsRow.facebook });
@@ -49,5 +51,5 @@ export function useCatalogo({ enabled = true } = {}) {
 
   useEffect(() => { refetch(); }, [refetch]);
 
-  return { produtos, loading, minOrder, redes, refetch };
+  return { produtos, loading, erro, minOrder, redes, refetch };
 }
