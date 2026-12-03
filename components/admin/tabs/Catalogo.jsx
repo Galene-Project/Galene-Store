@@ -345,7 +345,7 @@ export default function Catalogo() {
       .eq("is_active", true)
       .order("category")
       .order("name");
-    if (error) { console.error("Erro ao buscar produtos:", error); setLoading(false); return; }
+    if (error) { console.error("Erro ao buscar produtos:", error); setErrorMsg("Não foi possível carregar os produtos. Recarregue a página para tentar de novo."); setLoading(false); return; }
     setProdutos(data || []);
     const { data: inativos } = await supabase.from("products").select("id, name, category, price").eq("is_active", false).order("name");
     setDesativados(inativos || []);

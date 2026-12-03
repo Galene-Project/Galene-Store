@@ -54,6 +54,7 @@ export default function AdminPage() {
   const [theme,       setTheme]       = useState("light");
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [justUpdated, setJustUpdated] = useState(null);
+  const [loadError,   setLoadError]   = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("galene-admin-theme");
@@ -75,8 +76,8 @@ export default function AdminPage() {
   const loadData = useCallback(() => {
     setLoadingData(true);
     fetchDashboardData()
-      .then(setData)
-      .catch((err) => console.error("Erro ao buscar dados do painel:", err))
+      .then((novo) => { setData(novo); setLoadError(false); })
+      .catch((err) => { console.error("Erro ao buscar dados do painel:", err); setLoadError(true); })
       .finally(() => setLoadingData(false));
   }, []);
 
@@ -207,15 +208,21 @@ export default function AdminPage() {
                 {ativo.sub && <p className="a-sub">{ativo.sub}</p>}
               </div>
               <div className="a-stamp">
-                <span>{loadingData ? "Atualizando…" : "Dados ao vivo"}</span>
+                <span>{loadingData ? "Atualizando…" : loadError ? "Sem conexão com o banco" : "Dados ao vivo"}</span>
                 <button className="a-btn" onClick={loadData} aria-label="Atualizar dados"><Icon name="refresh" /> Atualizar</button>
               </div>
             </div>
 
+            {loadError && (
+              <div role="alert" style={{ marginBottom:14, padding:"12px 14px", borderRadius:8, background:"var(--pill-negative-bg)", color:"var(--pill-negative-ink)", fontSize:13 }}>
+                Não foi possível carregar os dados do banco. {data ? "Os números abaixo são da última atualização que funcionou." : "Nada aqui significa que não houve venda."} Use o botão Atualizar para tentar de novo.
+              </div>
+            )}
+
             <div key={activeTab}>
               {!data && activeTab !== "settings" && activeTab !== "catalogo" && activeTab !== "despesas" ? (
                 <div style={{ textAlign:"center", padding:"80px 0", color:"var(--text-4)", fontSize:13 }}>
-                  Carregando dados do painel...
+                  {loadError ? "Dados indisponíveis." : "Carregando dados do painel..."}
                 </div>
               ) : (
                 <>
